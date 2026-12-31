@@ -44,6 +44,13 @@ Model, tek bir tahmine göre değil, yan görünüş ve tel-kafes/3D görsel ref
 
 Karşılaştırma turu: aynı açı ve benzer kadrajda ekran görüntüsü al → silueti ve yüzey ayrımlarını kontrol et → prosedürel geometri/materyal kodunu düzelt → yeniden görüntüle. Gemini gibi görsel modellerden alınan fotogerçekçi yeniden üretimler yardımcı görsel olabilir; tek başına ölçü veya teknik doğruluk kanıtı sayılmaz.
 
+## v0.2.0 görsel güncellemeleri
+
+- Daha yüksek üç çeyrek varsayılan kamera açısı.
+- Daha aydınlık stüdyo aydınlatması.
+- Dipçik ve el kundağında yüzey üzerinde kalan dekoratif inlay paneller.
+- Modelin tamamı statik sergileme prop'u olarak kalır; iç mekanizma veya işlevsel kontrol üretilmez.
+
 ## Teknoloji
 
 - TypeScript: sahne, prosedürel geometri, kamera, WebGPU kurulumu.

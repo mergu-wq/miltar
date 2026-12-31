@@ -26,10 +26,12 @@ let lastFpsTime = performance.now();
 
 function showUnsupported(message: string): void {
   unsupported.hidden = false;
+  const title = unsupported.querySelector('strong');
   const span = unsupported.querySelector('span');
+  if (title) title.textContent = '3D görüntüleme başlatılamadı';
   if (span) span.textContent = message;
-  statusLabel.textContent = 'WEBGPU UNAVAILABLE';
-  statusLabel.style.color = '#d99a76';
+  statusLabel.textContent = 'RENDER ERROR';
+  statusLabel.style.color = '#e5a17d';
 }
 
 function cameraPosition(): Vec3 {
@@ -62,6 +64,8 @@ async function start(): Promise<void> {
     return;
   }
 
+  let validationScopeOpen = false;
+  let activeDevice: GPUDevice | null = null;
   try {
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
     if (!adapter) {
@@ -69,6 +73,11 @@ async function start(): Promise<void> {
       return;
     }
     const device = await adapter.requestDevice();
+    activeDevice = device;
+    device.onuncapturederror = (event) => {
+      console.error('Uncaptured WebGPU error:', event.error.message);
+      showUnsupported(`WebGPU çizim hatası: ${event.error.message}`);
+    };
     const context = (canvas as HTMLCanvasElement & { getContext(type: 'webgpu'): GPUCanvasContext | null }).getContext('webgpu');
     if (!context) {
       showUnsupported('Canvas WebGPU bağlamı oluşturulamadı.');
@@ -76,7 +85,16 @@ async function start(): Promise<void> {
     }
 
     const format = navigator.gpu.getPreferredCanvasFormat();
+    device.pushErrorScope('validation');
+    validationScopeOpen = true;
     const shaderModule = device.createShaderModule({ label: 'Surface PBR WGSL', code: shaderCode });
+    const shaderInfo = await shaderModule.getCompilationInfo();
+    const shaderErrors = shaderInfo.messages.filter((message) => message.type === 'error');
+    if (shaderErrors.length > 0) {
+      await device.popErrorScope();
+      validationScopeOpen = false;
+      throw new Error(shaderErrors.map((message) => message.message).join(' | '));
+    }
     const pipeline = device.createRenderPipeline({
       label: 'Procedural display model pipeline',
       layout: 'auto',
@@ -112,7 +130,17 @@ async function start(): Promise<void> {
       }
     });
 
+    const pipelineError = await device.popErrorScope();
+    validationScopeOpen = false;
+    if (pipelineError) throw new Error(`Render pipeline doğrulama hatası: ${pipelineError.message}`);
+
     const modelData = buildDisplayModel();
+    if (modelData.length === 0 || modelData.length % 11 !== 0) {
+      throw new Error(`Geometri verisi geçersiz: ${modelData.length} float`);
+    }
+    for (let i = 0; i < modelData.length; i++) {
+      if (!Number.isFinite(modelData[i])) throw new Error(`Geometride geçersiz sayı bulundu (index ${i})`);
+    }
     const vertexBuffer = device.createBuffer({
       label: 'Procedural exterior geometry',
       size: modelData.byteLength,
@@ -145,53 +173,61 @@ async function start(): Promise<void> {
 
     const render = (now: number): void => {
       if (deviceLost) return;
-      resizeCanvas(device, context, format, depthTexture);
-      const eye = cameraPosition();
-      const view = lookAt4(eye, target);
-      const projection = perspective4(Math.PI / 4.0, canvas!.width / canvas!.height, 0.1, 60.0);
-      const viewProjection = multiply4(projection, view);
-      uniforms.set(viewProjection, 0);
-      uniforms.set([eye[0], eye[1], eye[2], 1], 16);
-      uniforms.set([-0.48, 0.76, 0.52, 0], 20);
-      uniforms.set([4.6, 4.35, 3.95, 1], 24);
-      uniforms.set([0.18, 0.205, 0.22, 1], 28);
-      device.queue.writeBuffer(uniformBuffer, 0, uniforms);
+      try {
+        resizeCanvas(device, context, format, depthTexture);
+        const eye = cameraPosition();
+        const view = lookAt4(eye, target);
+        const projection = perspective4(Math.PI / 4.0, canvas!.width / canvas!.height, 0.1, 60.0);
+        const viewProjection = multiply4(projection, view);
+        uniforms.set(viewProjection, 0);
+        uniforms.set([eye[0], eye[1], eye[2], 1], 16);
+        uniforms.set([-0.48, 0.76, 0.52, 0], 20);
+        uniforms.set([4.6, 4.35, 3.95, 1], 24);
+        uniforms.set([0.34, 0.38, 0.42, 1], 28);
+        device.queue.writeBuffer(uniformBuffer, 0, uniforms);
 
-      const encoder = device.createCommandEncoder({ label: 'Frame encoder' });
-      const pass = encoder.beginRenderPass({
-        colorAttachments: [{
-          view: context.getCurrentTexture().createView(),
-          clearValue: { r: 0.055, g: 0.067, b: 0.078, a: 1 },
-          loadOp: 'clear',
-          storeOp: 'store'
-        }],
-        depthStencilAttachment: {
-          view: depthTexture.current!.createView(),
-          depthClearValue: 1,
-          depthLoadOp: 'clear',
-          depthStoreOp: 'store'
+        const encoder = device.createCommandEncoder({ label: 'Frame encoder' });
+        const pass = encoder.beginRenderPass({
+          colorAttachments: [{
+            view: context.getCurrentTexture().createView(),
+            clearValue: { r: 0.105, g: 0.12, b: 0.14, a: 1 },
+            loadOp: 'clear',
+            storeOp: 'store'
+          }],
+          depthStencilAttachment: {
+            view: depthTexture.current!.createView(),
+            depthClearValue: 1,
+            depthLoadOp: 'clear',
+            depthStoreOp: 'store'
+          }
+        });
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, bindGroup);
+        pass.setVertexBuffer(0, vertexBuffer);
+        pass.draw(modelData.length / 11);
+        pass.end();
+        device.queue.submit([encoder.finish()]);
+
+        frameCount++;
+        if (now - lastFpsTime >= 1000) {
+          fpsLabel.textContent = `${Math.round(frameCount * 1000 / (now - lastFpsTime))} FPS`;
+          frameCount = 0;
+          lastFpsTime = now;
         }
-      });
-      pass.setPipeline(pipeline);
-      pass.setBindGroup(0, bindGroup);
-      pass.setVertexBuffer(0, vertexBuffer);
-      pass.draw(modelData.length / 11);
-      pass.end();
-      device.queue.submit([encoder.finish()]);
-
-      frameCount++;
-      if (now - lastFpsTime >= 1000) {
-        fpsLabel.textContent = `${Math.round(frameCount * 1000 / (now - lastFpsTime))} FPS`;
-        frameCount = 0;
-        lastFpsTime = now;
+        requestAnimationFrame(render);
+      } catch (error) {
+        console.error('WebGPU frame failed:', error);
+        showUnsupported(error instanceof Error ? error.message : String(error));
       }
-      requestAnimationFrame(render);
     };
     requestAnimationFrame(render);
 
   } catch (error) {
-    console.error(error);
-    showUnsupported('WebGPU başlatılırken hata oluştu. Tarayıcı konsolunu kontrol edin.');
+    if (validationScopeOpen) {
+      try { await activeDevice?.popErrorScope(); } catch { /* ignore cleanup failure */ }
+    }
+    console.error('WebGPU initialization failed:', error);
+    showUnsupported(error instanceof Error ? error.message : String(error));
   }
 }
 

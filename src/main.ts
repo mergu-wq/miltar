@@ -12,7 +12,8 @@ if (!canvas) throw new Error('The #viewport canvas is missing from index.html.')
 
 const BUFFER_USAGE = { VERTEX: 0x20, COPY_DST: 0x08, UNIFORM: 0x40 };
 const TEXTURE_USAGE = { RENDER_ATTACHMENT: 0x10 };
-const resetCamera = { theta: 0.48, phi: 1.13, radius: 6.65 };
+// Near-orthographic-feeling side presentation for repeatable visual comparisons.
+const resetCamera = { theta: 0.08, phi: 1.45, radius: 7.15 };
 let theta = resetCamera.theta;
 let phi = resetCamera.phi;
 let radius = resetCamera.radius;

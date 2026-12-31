@@ -25,5 +25,6 @@ html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 .unsupported { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; background: #101317ee; text-align: center; padding: 24px; }
 .unsupported strong { font-size: 17px; }
 .unsupported span { color: #9ca8ae; font-size: 13px; }
+.unsupported[hidden] { display: none; }
 .footer { border-top: 1px solid rgba(220,230,238,.09); color: #78848c; font-size: 8px; letter-spacing: .14em; }
 @media (max-width: 640px) { .topbar, .footer { padding: 0 14px; } .footer span:nth-child(2) { display: none; } .overlay { left: 14px; right: 14px; } .help { font-size: 8px; } }

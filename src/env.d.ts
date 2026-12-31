@@ -16,13 +16,19 @@ interface GPUCanvasContext {
   configure(configuration: { device: GPUDevice; format: GPUTextureFormat; alphaMode?: string }): void;
   getCurrentTexture(): GPUTexture;
 }
+interface GPUShaderModule {
+  getCompilationInfo(): Promise<{ messages: Array<{ type: string; message: string }> }>;
+}
 interface GPUDevice {
   readonly lost: Promise<{ message: string }>;
+  onuncapturederror: ((event: { error: { message: string } }) => void) | null;
+  pushErrorScope(filter: 'validation' | 'out-of-memory' | 'internal'): void;
+  popErrorScope(): Promise<{ message: string } | null>;
   readonly queue: {
     writeBuffer(buffer: unknown, bufferOffset: number, data: ArrayBufferView): void;
     submit(commandBuffers: unknown[]): void;
   };
-  createShaderModule(descriptor: { label?: string; code: string }): unknown;
+  createShaderModule(descriptor: { label?: string; code: string }): GPUShaderModule;
   createRenderPipeline(descriptor: unknown): {
     getBindGroupLayout(index: number): unknown;
   };

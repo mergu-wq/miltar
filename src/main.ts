@@ -13,7 +13,7 @@ if (!canvas) throw new Error('The #viewport canvas is missing from index.html.')
 const BUFFER_USAGE = { VERTEX: 0x20, COPY_DST: 0x08, UNIFORM: 0x40 };
 const TEXTURE_USAGE = { RENDER_ATTACHMENT: 0x10 };
 // Near-orthographic-feeling side presentation for repeatable visual comparisons.
-const resetCamera = { theta: 0.08, phi: 1.45, radius: 7.15 };
+const resetCamera = { theta: 0.24, phi: 1.31, radius: 7.55 };
 let theta = resetCamera.theta;
 let phi = resetCamera.phi;
 let radius = resetCamera.radius;
@@ -181,16 +181,16 @@ async function start(): Promise<void> {
         const viewProjection = multiply4(projection, view);
         uniforms.set(viewProjection, 0);
         uniforms.set([eye[0], eye[1], eye[2], 1], 16);
-        uniforms.set([-0.48, 0.76, 0.52, 0], 20);
-        uniforms.set([4.6, 4.35, 3.95, 1], 24);
-        uniforms.set([0.34, 0.38, 0.42, 1], 28);
+        uniforms.set([-0.42, 0.82, 0.38, 0], 20);
+        uniforms.set([5.05, 4.85, 4.55, 1], 24);
+        uniforms.set([0.40, 0.45, 0.50, 1], 28);
         device.queue.writeBuffer(uniformBuffer, 0, uniforms);
 
         const encoder = device.createCommandEncoder({ label: 'Frame encoder' });
         const pass = encoder.beginRenderPass({
           colorAttachments: [{
             view: context.getCurrentTexture().createView(),
-            clearValue: { r: 0.105, g: 0.12, b: 0.14, a: 1 },
+            clearValue: { r: 0.12, g: 0.14, b: 0.16, a: 1 },
             loadOp: 'clear',
             storeOp: 'store'
           }],

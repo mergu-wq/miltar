@@ -34,6 +34,16 @@ npm run build
 - Fare tekerleği: yakınlaş / uzaklaş.
 - Çift tık: başlangıç görünümüne dön.
 
+## Referans odaklı görsel geliştirme
+
+Model, tek bir tahmine göre değil, yan görünüş ve tel-kafes/3D görsel referanslarıyla karşılaştırılarak geliştirilecektir. Referans sayfalarındaki görseller yalnızca görsel inceleme içindir; dosyaları depoya kopyalamıyoruz.
+
+- [M4A1 ürün fotoğrafı — yan görünüş](https://www.sportsmansoutdoorsuperstore.com/products2.cfm/id/113775/le6920socom/colt-m4a1-carbine-5.56x45-nato-le6920-series-socom)
+- [M4 Carbine tel-kafes sunumu](https://www.behance.net/gallery/120143003/M4-Carbine-Assault-Rifle)
+- [Gri 3D tarama görünüşü](https://www.turbosquid.com/3d-models/3d-3d-scan-and-photo-reference-m4a1-rra-sa-e01-edge-model-1807873)
+
+Karşılaştırma turu: aynı açı ve benzer kadrajda ekran görüntüsü al → silueti ve yüzey ayrımlarını kontrol et → prosedürel geometri/materyal kodunu düzelt → yeniden görüntüle. Gemini gibi görsel modellerden alınan fotogerçekçi yeniden üretimler yardımcı görsel olabilir; tek başına ölçü veya teknik doğruluk kanıtı sayılmaz.
+
 ## Teknoloji
 
 - TypeScript: sahne, prosedürel geometri, kamera, WebGPU kurulumu.

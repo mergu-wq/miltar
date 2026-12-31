@@ -158,6 +158,13 @@ export function buildDisplayModel(): Float32Array {
     }
   }
 
+  // Softly raised stock-side panels add a sculpted, molded-plastic finish.
+  for (const side of [-1, 1]) {
+    g.addRoundedBox([-1.22, 0.205, side * 0.222], [0.46, 0.035, 0.009], 0.012, polymerEdge, -0.015, 6);
+    g.addRoundedBox([-1.22, 0.177, side * 0.228], [0.31, 0.006, 0.004], 0.002, rubber, -0.015, 3);
+    g.addRoundedBox([-1.49, -0.015, side * 0.205], [0.12, 0.07, 0.012], 0.018, polymerEdge, -0.015, 5);
+  }
+
   // Rounded, ribbed fore-end shell. The geometry is a closed visual prop, not a usable assembly.
   g.addCylinder([0.70, 0.075, 0], [1.73, 0.075, 0], 0.198, 0.198, polymer, 48, false);
   g.addCylinder([0.70, 0.075, 0], [0.745, 0.075, 0], 0.207, 0.207, polymerEdge, 40, true);
@@ -166,6 +173,18 @@ export function buildDisplayModel(): Float32Array {
     const x = 0.79 + i * 0.063;
     g.addCylinder([x, 0.075, 0], [x + 0.019, 0.075, 0], 0.211, 0.211, polymerEdge, 36, true);
   }
+  // Shallow dark inlays break up the curved shell visually; these are surface decoration only.
+  for (const side of [-1, 1]) {
+    for (let row = 0; row < 2; row++) {
+      const y = row === 0 ? 0.125 : 0.025;
+      for (let i = 0; i < 7; i++) {
+        const x = 0.86 + i * 0.112;
+        g.addRoundedBox([x, y, side * 0.196], [0.054, 0.026, 0.009], 0.006, darkSteel, 0, 4);
+        g.addRoundedBox([x, y - 0.019, side * 0.201], [0.032, 0.004, 0.004], 0.0015, receiverEdge, 0, 3);
+      }
+    }
+  }
+
   g.addCylinder([1.55, 0.075, 0], [2.53, 0.075, 0], 0.052, 0.052, darkSteel, 40);
   g.addCylinder([2.50, 0.075, 0], [2.64, 0.075, 0], 0.072, 0.062, steel, 40);
   g.addCylinder([2.64, 0.075, 0], [2.69, 0.075, 0], 0.062, 0.062, darkSteel, 40);
@@ -225,6 +244,15 @@ export function buildDisplayModel(): Float32Array {
     // Tiny recessed-style panel accents, not controls.
     for (let i = 0; i < 4; i++) {
       g.addRoundedBox([-0.20 + i * 0.105, 0.10, side * 0.218], [0.065, 0.012, 0.008], 0.003, accent, 0, 3);
+    }
+  }
+
+  // Generic inset identification plates; no controls or internal mechanisms are modeled.
+  for (const side of [-1, 1]) {
+    g.addRoundedBox([-0.02, 0.142, side * 0.224], [0.28, 0.045, 0.008], 0.008, darkSteel, 0, 5);
+    g.addRoundedBox([-0.02, 0.142, side * 0.23], [0.19, 0.006, 0.004], 0.002, accent, 0, 3);
+    for (let i = 0; i < 3; i++) {
+      g.addCylinder([-0.115 + i * 0.095, 0.112, side * 0.225], [-0.115 + i * 0.095, 0.112, side * 0.232], 0.008, 0.008, steel, 12, true);
     }
   }
 

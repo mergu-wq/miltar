@@ -116,14 +116,15 @@ const mat = (color: Vec3, roughness: number, metallic: number): SurfaceMaterial 
 
 export function buildDisplayModel(): Float32Array {
   const g = new GeometryBuilder();
-  const receiver = mat([0.055, 0.064, 0.071], 0.38, 0.78);
-  const receiverEdge = mat([0.085, 0.095, 0.102], 0.31, 0.82);
-  const polymer = mat([0.022, 0.026, 0.027], 0.72, 0.04);
-  const polymerEdge = mat([0.039, 0.044, 0.044], 0.58, 0.08);
-  const steel = mat([0.12, 0.135, 0.145], 0.28, 0.9);
-  const darkSteel = mat([0.035, 0.041, 0.046], 0.32, 0.86);
-  const rubber = mat([0.012, 0.014, 0.015], 0.88, 0.01);
-  const accent = mat([0.17, 0.145, 0.105], 0.48, 0.32);
+  // Subdued finishes separate coated metal, bare steel, polymer and rubber visually.
+  const receiver = mat([0.048, 0.056, 0.063], 0.44, 0.72);
+  const receiverEdge = mat([0.074, 0.083, 0.091], 0.38, 0.76);
+  const polymer = mat([0.018, 0.021, 0.022], 0.84, 0.025);
+  const polymerEdge = mat([0.032, 0.037, 0.038], 0.72, 0.04);
+  const steel = mat([0.105, 0.118, 0.128], 0.34, 0.88);
+  const darkSteel = mat([0.031, 0.037, 0.042], 0.39, 0.82);
+  const rubber = mat([0.010, 0.012, 0.013], 0.93, 0.005);
+  const accent = mat([0.13, 0.116, 0.091], 0.62, 0.24);
   const floor = mat([0.035, 0.043, 0.049], 0.82, 0.12);
   const plinth = mat([0.075, 0.084, 0.088], 0.48, 0.48);
 
@@ -145,13 +146,29 @@ export function buildDisplayModel(): Float32Array {
   g.addRoundedBox([-1.22, 0.085, 0.205], [0.43, 0.16, 0.025], 0.012, polymerEdge, -0.015, 5);
   g.addRoundedBox([-1.22, 0.085, -0.205], [0.43, 0.16, 0.025], 0.012, polymerEdge, -0.015, 5);
   g.addRoundedBox([-1.18, -0.035, 0], [0.35, 0.055, 0.34], 0.02, rubber, -0.015, 5);
+  // Fine molded texture on the fixed stock and butt pad; purely cosmetic.
+  for (let i = 0; i < 6; i++) {
+    const y = -0.075 + i * 0.052;
+    g.addRoundedBox([-1.647, y, 0], [0.008, 0.018, 0.265], 0.003, polymerEdge, -0.015, 3);
+  }
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 4; i++) {
+      const x = -1.49 + i * 0.085;
+      g.addRoundedBox([x, 0.085, side * 0.205], [0.012, 0.115, 0.007], 0.003, rubber, -0.015, 3);
+    }
+  }
 
-  // Fore-end shroud and a smooth, non-functional barrel-like visual extension.
-  g.addRoundedBox([1.22, 0.075, 0], [1.04, 0.30, 0.43], 0.06, polymer, 0, 8);
-  g.addRoundedBox([1.22, 0.227, 0], [1.03, 0.055, 0.34], 0.018, receiverEdge, 0, 5);
-  g.addCylinder([1.55, 0.075, 0], [2.53, 0.075, 0], 0.052, 0.052, darkSteel, 32);
-  g.addCylinder([2.50, 0.075, 0], [2.64, 0.075, 0], 0.072, 0.062, steel, 32);
-  g.addCylinder([2.64, 0.075, 0], [2.69, 0.075, 0], 0.062, 0.062, darkSteel, 32);
+  // Rounded, ribbed fore-end shell. The geometry is a closed visual prop, not a usable assembly.
+  g.addCylinder([0.70, 0.075, 0], [1.73, 0.075, 0], 0.198, 0.198, polymer, 48, false);
+  g.addCylinder([0.70, 0.075, 0], [0.745, 0.075, 0], 0.207, 0.207, polymerEdge, 40, true);
+  g.addCylinder([1.685, 0.075, 0], [1.73, 0.075, 0], 0.207, 0.207, polymerEdge, 40, true);
+  for (let i = 0; i < 14; i++) {
+    const x = 0.79 + i * 0.063;
+    g.addCylinder([x, 0.075, 0], [x + 0.019, 0.075, 0], 0.211, 0.211, polymerEdge, 36, true);
+  }
+  g.addCylinder([1.55, 0.075, 0], [2.53, 0.075, 0], 0.052, 0.052, darkSteel, 40);
+  g.addCylinder([2.50, 0.075, 0], [2.64, 0.075, 0], 0.072, 0.062, steel, 40);
+  g.addCylinder([2.64, 0.075, 0], [2.69, 0.075, 0], 0.062, 0.062, darkSteel, 40);
 
   // Top spine and repeated shallow ribs are decorative surface geometry only.
   g.addRoundedBox([0.57, 0.265, 0], [1.26, 0.065, 0.20], 0.015, steel, 0, 6);
@@ -164,10 +181,23 @@ export function buildDisplayModel(): Float32Array {
   // Static grip and solid display magazine; neither has an interior or moving parts.
   g.addRoundedBox([-0.23, -0.465, 0], [0.28, 0.58, 0.29], 0.055, polymer, -0.20, 8);
   g.addRoundedBox([-0.23, -0.48, 0.153], [0.19, 0.39, 0.018], 0.012, polymerEdge, -0.20, 5);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 7; i++) {
+      const x = -0.29 + i * 0.019;
+      g.addRoundedBox([x, -0.48, side * 0.165], [0.007, 0.27, 0.006], 0.002, rubber, -0.20, 3);
+    }
+  }
   g.addRoundedBox([0.37, -0.39, 0], [0.31, 0.70, 0.30], 0.055, polymer, 0.05, 8);
   g.addRoundedBox([0.37, -0.746, 0], [0.34, 0.055, 0.325], 0.022, rubber, 0.05, 5);
   g.addRoundedBox([0.37, -0.38, 0.158], [0.22, 0.47, 0.014], 0.008, polymerEdge, 0.05, 5);
   g.addRoundedBox([0.37, -0.38, -0.158], [0.22, 0.47, 0.014], 0.008, polymerEdge, 0.05, 5);
+  // Broad, shallow molded bands add material breakup to the solid display magazine.
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 8; i++) {
+      const x = 0.29 + i * 0.023;
+      g.addRoundedBox([x, -0.38, side * 0.168], [0.006, 0.40, 0.006], 0.002, rubber, 0.05, 3);
+    }
+  }
 
   // Simple curved guard-shaped display loop, permanently closed and non-functional.
   g.addLineTube([

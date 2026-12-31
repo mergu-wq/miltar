@@ -70,9 +70,9 @@ fn noise3(p: vec3<f32>) -> f32 {
 fn triplanarNoise(position: vec3<f32>, normal: vec3<f32>, scale: f32) -> f32 {
   let weights = pow(abs(normalize(normal)), vec3<f32>(4.0));
   let total = max(weights.x + weights.y + weights.z, 0.0001);
-  let alongX = noise3(position.yz * scale);
-  let alongY = noise3(position.xz * scale);
-  let alongZ = noise3(position.xy * scale);
+  let alongX = noise3(vec3<f32>(0.0, position.y, position.z) * scale);
+  let alongY = noise3(vec3<f32>(position.x, 0.0, position.z) * scale);
+  let alongZ = noise3(vec3<f32>(position.x, position.y, 0.0) * scale);
   return (alongX * weights.x + alongY * weights.y + alongZ * weights.z) / total;
 }
 
